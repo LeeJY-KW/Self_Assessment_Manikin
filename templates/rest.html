@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import progress_bar %}
+{% block title %}잠시 휴식{% endblock %}
+{% block content %}
+<div class="card center stack">
+  <div class="emoji" aria-hidden="true">☕</div>
+  <h1>잠시 쉬어 가세요</h1>
+  <p class="muted">지금까지 <strong>{{ progress.done }}개</strong>를 평가했어요. 남은 영상은 {{ progress.total - progress.done }}개입니다.<br>
+     눈을 감고 1~2분 쉬었다가, 준비되면 이어서 진행해 주세요.</p>
+  <p class="big-number" id="rest-timer" aria-live="off">0:00</p>
+  {{ progress_bar(progress) }}
+  <div class="actions center">
+    <a class="btn btn-primary btn-lg" href="{{ url_for('survey.trial') }}">이어서 평가하기</a>
+    <a class="btn btn-ghost btn-lg" href="{{ url_for('survey.index') }}">나중에 하기</a>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    const el = document.getElementById("rest-timer"), start = Date.now();
+    setInterval(() => {
+      const s = Math.floor((Date.now() - start) / 1000);
+      el.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }, 1000);
+  })();
+</script>
+{% endblock %}

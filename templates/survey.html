@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, progress_bar %}
+{% block title %}영상 평가 {{ progress.done + 1 }}/{{ progress.total }}{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+{{ progress_bar(progress, "영상 " ~ (progress.done + 1) ~ "번째") }}
+
+<div style="margin-top: 1.25rem">
+  <div class="video-wrap" id="player">
+    <video id="stimulus" src="{{ url_for('static', filename=video.path) }}" playsinline preload="auto"
+           disablepictureinpicture oncontextmenu="return false"></video>
+    <button type="button" class="play-overlay" id="play-btn" {% if watched %}hidden{% endif %}>
+      <span class="play-icon" aria-hidden="true">▶</span>
+      <span>영상 재생</span>
+    </button>
+  </div>
+  <div class="playbar" aria-hidden="true"><div id="playbar-fill"></div></div>
+  <div class="watch-row">
+    <p class="watch-hint {{ 'done' if watched }}" id="watch-hint" aria-live="polite">
+      <span class="dot"></span>
+      <span>{{ "평가 문항이 열렸어요." if watched else "재생을 누르면 영상이 시작돼요. 끝까지 보면 평가 문항이 열려요." }}</span>
+    </p>
+    <span class="muted small" id="time-left"></span>
+  </div>
+  <p class="small muted center">영상이 재생되지 않으면 <a href="{{ url_for('survey.trial') }}">다시 불러오기</a>를 눌러 주세요.</p>
+</div>
+
+<form method="post" id="rating-form" novalidate>
+  {{ csrf() }}
+  <input type="hidden" name="video_name" value="{{ video.name }}">
+  <input type="hidden" name="start_time" id="start-time" value="{{ start_time }}">
+  <input type="hidden" name="end_time" id="end-time" value="{{ end_time }}">
+  <fieldset class="ratings" id="ratings" {% if not watched %}disabled{% endif %}>
+    <legend class="muted small" style="margin-bottom: .75rem">각 문항에서 하나씩 골라 주세요.</legend>
+    {% for item in items %}
+      <section class="item {{ 'is-missing' if item.name in missing }}" id="item-{{ item.name }}" data-item="{{ item.name }}">
+        <div class="item-head">
+          <span class="item-no">{{ loop.index }}</span>
+          <span class="item-title">{{ item.question }}</span>
+          <span class="item-en">{{ item.title }}</span>
+        </div>
+        <div class="{{ 'choices' if item.kind == 'choice' else 'scale' }}" style="--n: {{ item.points|length }}"
+             role="radiogroup" aria-label="{{ item.question }}">
+          {% for point in item.points %}
+            {% set pid = item.name ~ "-" ~ point.value %}
+            <div class="option">
+              <input type="radio" id="{{ pid }}" name="{{ item.name }}" value="{{ point.value }}"
+                     {% if answers.get(item.name) == point.value %}checked{% endif %}>
+              <label for="{{ pid }}">
+                {% if point.image %}<img src="{{ url_for('static', filename='img/' ~ point.image) }}" alt="" loading="lazy">{% endif %}
+                <span class="num">{{ point.label or point.value }}</span>
+              </label>
+            </div>
+          {% endfor %}
+        </div>
+        {% if item.low or item.high %}
+          <div class="anchors"><span>← {{ item.low }}</span><span>{{ item.high }} →</span></div>
+        {% endif %}
+      </section>
+    {% endfor %}
+    <div class="submit-bar">
+      <p class="flash flash-error" id="missing-msg" hidden>빠진 문항이 있어요. 표시된 문항에 답해 주세요.</p>
+      <button class="btn btn-primary btn-lg btn-block" type="submit">
+        {{ "마지막 평가 제출" if progress.done + 1 == progress.total else "저장하고 다음 영상으로" }}
+      </button>
+    </div>
+  </fieldset>
+</form>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/survey.js') }}" defer></script>
+{% endblock %}

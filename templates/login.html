@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, field %}
+{% block title %}로그인{% endblock %}
+{% block content %}
+<div class="card narrow">
+  <h1>로그인</h1>
+  <p class="muted small">가입한 아이디로 로그인해 주세요.</p>
+  <form method="post" novalidate>
+    {{ csrf() }}
+    {{ field("ID", "아이디", form, attrs='autocomplete="username" required autofocus') }}
+    {{ field("Password", "비밀번호", form, type="password", attrs='autocomplete="current-password" required') }}
+    <button class="btn btn-primary btn-block" type="submit">로그인</button>
+  </form>
+  <p class="small muted center" style="margin: 1rem 0 0">처음이신가요? <a href="{{ url_for('auth.signup') }}">회원가입</a></p>
+  <p class="small muted center" style="margin: .4rem 0 0">비밀번호를 잊었다면 연구 담당자에게 문의해 주세요.</p>
+</div>
+{% endblock %}

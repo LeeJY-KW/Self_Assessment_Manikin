@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_macros.html" import progress_bar %}
+{% block title %}평가 안내{% endblock %}
+{% block content %}
+<div class="card">
+  <h1>{{ "평가를 이어서 진행해요" if progress.done else "평가 전 안내" }}</h1>
+  <p class="muted">뮤직비디오 {{ progress.total }}개를 한 개씩 보고 평가합니다. 중간에 나가도 진행 상황은 저장돼요.</p>
+
+  <ol class="steps">
+    <li><div><strong>영상을 끝까지 봐 주세요.</strong><br><span class="muted small">재생을 누르면 시작되고, 영상이 끝나야 평가 문항이 열립니다. 앞으로 건너뛸 수 없어요.</span></div></li>
+    <li><div><strong>{{ items|length }}개 문항에 답해 주세요.</strong><br><span class="muted small">각 문항을 보고 지금 느낌에 가장 가까운 선택지를 골라 주세요. 정답은 없습니다.</span></div></li>
+    {% if rest_every %}
+    <li><div><strong>{{ rest_every }}개마다 쉬는 화면이 나와요.</strong><br><span class="muted small">눈을 잠시 쉬고 이어서 진행해 주세요.</span></div></li>
+    {% endif %}
+  </ol>
+
+  {{ progress_bar(progress) }}
+  <div class="actions" style="margin-top: 1.5rem">
+    <a class="btn btn-primary btn-lg" href="{{ url_for('survey.trial') }}">{{ "이어서 평가하기" if progress.done else "평가 시작하기" }}</a>
+  </div>
+</div>
+
+<details class="card guide" {% if not progress.done %}open{% endif %}>
+  <summary>문항 설명 보기</summary>
+  <div class="guide-body">
+    <img class="va-map" src="{{ url_for('static', filename='img/V-A_Map.svg') }}" alt="Valence-Arousal 감정 지도">
+    <dl class="guide-list">
+      {% for item in items %}
+        <dt>{{ item.title }}</dt>
+        <dd>{{ item.guide }}{% if item.low %} <span class="muted small">({{ item.low }} ↔ {{ item.high }})</span>{% endif %}</dd>
+      {% endfor %}
+    </dl>
+  </div>
+</details>
+{% endblock %}

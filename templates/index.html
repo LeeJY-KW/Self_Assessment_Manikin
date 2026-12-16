@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% from "_macros.html" import progress_bar %}
+{% block content %}
+<div class="card stack">
+  <div>
+    <h1>영상 감정 평가</h1>
+    <p class="muted">짧은 영상을 보고, 영상이 불러일으킨 감정을 SAM(Self-Assessment Manikin) 척도로 평가하는 실험입니다.</p>
+  </div>
+
+  {% if progress %}
+    {{ progress_bar(progress, "내 진행률") }}
+    <div class="actions">
+      {% if progress.finished %}
+        <a class="btn btn-primary btn-lg" href="{{ url_for('survey.done') }}">평가 완료 확인</a>
+      {% elif progress.done == 0 %}
+        <a class="btn btn-primary btn-lg" href="{{ url_for('survey.intro') }}">평가 시작하기</a>
+      {% else %}
+        <a class="btn btn-primary btn-lg" href="{{ url_for('survey.intro') }}">이어서 평가하기</a>
+      {% endif %}
+    </div>
+  {% else %}
+    <div class="actions">
+      <a class="btn btn-primary btn-lg" href="{{ url_for('auth.signin') }}">로그인</a>
+      <a class="btn btn-ghost btn-lg" href="{{ url_for('auth.signup') }}">회원가입</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

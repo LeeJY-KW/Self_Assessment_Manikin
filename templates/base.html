@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}SAM 감정 평가{% endblock %} · NeuroAI</title>
+  <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="{{ url_for('survey.index') }}"><span class="brand-mark">SAM</span>감정 평가</a>
+      <nav>
+        {% if current_user %}
+          {% if is_admin %}<a href="{{ url_for('admin.home') }}">관리자</a>{% endif %}
+          <span class="user">{{ current_user }}님</span>
+          <a href="{{ url_for('auth.logout') }}">로그아웃</a>
+        {% else %}
+          <a href="{{ url_for('auth.signin') }}">로그인</a>
+          <a href="{{ url_for('auth.signup') }}">회원가입</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  <main class="{% block main_class %}{% endblock %}">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash flash-{{ category if category in ('error', 'success') else 'info' }}" role="status">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>NeuroAI Lab · Self-Assessment Manikin</footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

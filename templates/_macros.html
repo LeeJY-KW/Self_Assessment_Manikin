@@ -1,0 +1,21 @@
+{% macro csrf() %}<input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro progress_bar(progress, label="진행률") %}
+<div>
+  <div class="progress-head">
+    <span>{{ label }}</span>
+    <span><strong>{{ progress.done }}</strong> / {{ progress.total }} · {{ progress.percent }}%</span>
+  </div>
+  <div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="{{ progress.total }}"
+       aria-valuenow="{{ progress.done }}"><div style="width: {{ progress.percent }}%"></div></div>
+</div>
+{% endmacro %}
+
+{% macro field(name, label, form, type="text", hint=None, attrs="") %}
+<div class="field">
+  <label for="{{ name }}">{{ label }}</label>
+  <input class="input" id="{{ name }}" name="{{ name }}" type="{{ type }}"
+         {% if type != 'password' %}value="{{ form.get(name, '') }}"{% endif %} {{ attrs|safe }}>
+  {% if hint %}<div class="hint">{{ hint }}</div>{% endif %}
+</div>
+{% endmacro %}

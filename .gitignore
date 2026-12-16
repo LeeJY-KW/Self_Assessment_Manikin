@@ -3,6 +3,11 @@
 *.venv
 *__pycache__
 *security
+!security.example/
+
+# 서버 설정 파일 (비밀 값)
+sam.env
+nohup.out
 static/Video/*
 test.py
 ### Flask ###
