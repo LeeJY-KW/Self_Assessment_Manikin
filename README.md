@@ -31,7 +31,7 @@ model/UserDAO.py       MySQL 접근
 security/              (git 제외) 설정 · SQL · 비밀번호 해시 · 회원 저장 모듈
 security.example/      security/ 예시 (cp -r security.example security)
 scripts/import_videos.py  static/Video/<감정>/ 영상을 DB에 등록
-deploy/                오라클 클라우드 배포 설정 (nginx · systemd · DB 스키마 · 안내서)
+deploy/                오라클 클라우드 + Cloudflare Tunnel 배포 설정 (nginx · systemd · DB 스키마 · 안내서)
 templates/             Jinja 템플릿
 static/css/app.css     스타일 (외부 CSS 라이브러리 없음)
 static/js/survey.js    영상 시청 확인, 빠진 문항 안내
@@ -110,4 +110,4 @@ static/Video/          (git 제외) 평가용 영상
 | `SAM_PROXY_COUNT` | `0` | nginx 같은 리버스 프록시 뒤에서 실행할 때 `1` |
 | `SAM_DEBUG` | – | 개발 중 디버그 모드 `1` |
 
-운영 서버(오라클 클라우드 무료 VM: nginx + gunicorn + MySQL) 배포 방법은 [deploy/README.md](deploy/README.md)에 있습니다.
+운영 서버(오라클 클라우드 무료 VM: nginx + gunicorn + MySQL, 외부 공개는 Cloudflare Tunnel) 배포 방법은 [deploy/README.md](deploy/README.md)에 있습니다.
