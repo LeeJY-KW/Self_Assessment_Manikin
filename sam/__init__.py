@@ -44,8 +44,9 @@ def create_app() -> Flask:
     proxy_count = int(os.environ.get("SAM_PROXY_COUNT", "0"))
     if proxy_count:
         from werkzeug.middleware.proxy_fix import ProxyFix
+        # x_prefix: nginx가 X-Forwarded-Prefix(예: /sam-demo)를 보내면 그 경로 아래에서 동작
         app.wsgi_app = ProxyFix(app.wsgi_app, x_for=proxy_count, x_proto=proxy_count,
-                                x_host=proxy_count)
+                                x_host=proxy_count, x_prefix=proxy_count)
 
     from .views import admin, auth, survey
     from .web import csrf_token, inject_globals, protect_csrf

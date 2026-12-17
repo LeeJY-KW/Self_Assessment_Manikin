@@ -38,7 +38,7 @@ def login_required(view):
     @wraps(view)
     def wrapper(*args, **kwargs):
         if not current_user():
-            return redirect(url_for("auth.signin", next=request.path))
+            return redirect(url_for("auth.signin", next=request.script_root + request.path))
         return view(*args, **kwargs)
     return wrapper
 
@@ -47,7 +47,7 @@ def admin_required(view):
     @wraps(view)
     def wrapper(*args, **kwargs):
         if not current_user():
-            return redirect(url_for("auth.signin", next=request.path))
+            return redirect(url_for("auth.signin", next=request.script_root + request.path))
         if not is_admin():
             abort(403)
         return view(*args, **kwargs)

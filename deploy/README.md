@@ -16,7 +16,8 @@ Oracle Cloud Free Tier VM(Ubuntu)에 nginx + gunicorn + MySQL로 올리고,
 |---|---|
 | `sam.env.example` | `/etc/sam/sam.env` (비밀 값) |
 | `sam.service` | `/etc/systemd/system/sam.service` |
-| `nginx-sam.conf` | `/etc/nginx/sites-available/sam` |
+| `nginx-sam.conf` | `/etc/nginx/sites-available/sam` (SAM만 도메인 전체에 올릴 때) |
+| `nginx-multi.conf` | `/etc/nginx/sites-available/jun-server` (도메인 하나에 여러 앱을 경로로 나눌 때, 아래 9단계) |
 | `schema.sql` | MySQL 테이블 생성 |
 | `../security.example/` | 앱 폴더 안의 `security/`로 복사 |
 | `../scripts/import_videos.py` | 영상 폴더를 DB에 등록 |
@@ -185,6 +186,38 @@ sudo systemctl status cloudflared
 
 **다른 앱을 추가할 때**: 그 앱을 서버 안의 다른 포트(예: `127.0.0.1:8081`)로 띄우고,
 같은 터널에 Public hostname(`app2.도메인` → `HTTP 127.0.0.1:8081`)만 추가하면 됩니다. 포트를 열 필요는 없습니다.
+
+## 9. 도메인 하나에 여러 앱 (경로로 나누기)
+
+서브도메인(`sam.도메인`) 대신 경로로 나눠 올릴 수도 있습니다.
+
+| 주소 | 내용 |
+|---|---|
+| `https://도메인/` | 이력서 정적 사이트 (`/home/ubuntu/LeeJY-KW.github.io`) |
+| `https://도메인/sam-demo/` | SAM (gunicorn 127.0.0.1:8000) |
+| `https://도메인/sofi-demo/` | SOFI 데모 (waitress 127.0.0.1:5501). 기기용 API는 막고 데모 화면·분석만 공개 |
+
+SAM은 nginx가 보내는 `X-Forwarded-Prefix: /sam-demo`를 보고 링크를 `/sam-demo/...`로 만듭니다 (`SAM_PROXY_COUNT=1` 필요).
+
+```bash
+cd ~ && git clone --depth 1 https://github.com/LeeJY-KW/LeeJY-KW.github.io.git
+chmod -R o+rX ~/LeeJY-KW.github.io
+sudo cp ~/Self_Assessment_Manikin/deploy/nginx-multi.conf /etc/nginx/sites-available/jun-server
+sudo ln -sf /etc/nginx/sites-available/jun-server /etc/nginx/sites-enabled/jun-server
+sudo rm -f /etc/nginx/sites-enabled/sam /etc/nginx/sites-enabled/default
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+터널에는 Public hostname을 **하나만** 등록합니다.
+
+| 항목 | 값 |
+|---|---|
+| Subdomain | (비움) |
+| Domain | 구입한 도메인 |
+| Path | (비움) |
+| Service | `HTTP` · `127.0.0.1:8080` |
+
+경로 이름을 바꾸려면 `nginx-multi.conf`의 `/sam-demo`, `/sofi-demo`를 모두 같이 바꾸고 nginx를 reload 합니다.
 
 ## 업데이트
 
